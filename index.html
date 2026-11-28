@@ -12,25 +12,27 @@
     <p>Rekomendasi Perlengkapan Edukasi, Survival & Keselamatan</p>
     <input type="text" id="searchInput" placeholder="Cari produk atau nomor video...">
     <div class="filters">
-      <button class="filter-btn active" data-category="Semua">Semua</button>
-      <button class="filter-btn" data-category="Keselamatan">Keselamatan</button>
-      <button class="filter-btn" data-category="Survival">Survival</button>
-      <button class="filter-btn" data-category="Edukasi">Edukasi</button>
+      <button type="button" class="filter-btn active" data-category="Semua">Semua</button>
+      <button type="button" class="filter-btn" data-category="Keselamatan">Keselamatan</button>
+      <button type="button" class="filter-btn" data-category="Survival">Survival</button>
+      <button type="button" class="filter-btn" data-category="Edukasi">Edukasi</button>
     </div>
   </header>
 
   <main>
-    <div id="catalog" class="catalog-grid"></div>
+    <div id="catalog" class="catalog-grid">
+      <p class="status-msg">Memuat katalog...</p>
+    </div>
   </main>
 
   <div id="productModal" class="modal hidden">
     <div class="modal-content">
-      <button id="closeModal" class="close-btn">&times;</button>
-      <img id="modalImg" src="" alt="Produk">
+      <button type="button" id="closeModal" class="close-btn">&times;</button>
+      <img id="modalImg" src="" alt="Foto Produk">
       <span id="modalCategory" class="badge"></span>
       <h2 id="modalTitle"></h2>
       <p id="modalDesc"></p>
-      <a id="modalLink" href="#" target="_blank" class="buy-btn">Cek di TikTok Shop</a>
+      <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="buy-btn">Cek di TikTok Shop</a>
     </div>
   </div>
 
