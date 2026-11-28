@@ -3,29 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Produk - Sinyal Sembilan</title>
+  <title>Katalog Sinyal Sembilan</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <header>
     <h1>SINYAL SEMBILAN</h1>
     <p>Rekomendasi Perlengkapan Edukasi, Survival & Keselamatan</p>
+    <input type="text" id="searchInput" placeholder="Cari produk atau nomor video...">
+    <div class="filters">
+      <button class="filter-btn active" data-category="Semua">Semua</button>
+      <button class="filter-btn" data-category="Keselamatan">Keselamatan</button>
+      <button class="filter-btn" data-category="Survival">Survival</button>
+      <button class="filter-btn" data-category="Edukasi">Edukasi</button>
+    </div>
   </header>
 
-  <input type="text" id="searchInput" class="search-box" placeholder="Cari produk atau nomor video...">
+  <main>
+    <div id="catalog" class="catalog-grid"></div>
+  </main>
 
-  <div class="filters" id="filterContainer">
-    <button class="filter-btn active" data-kategori="Semua">Semua</button>
-    <button class="filter-btn" data-kategori="Keselamatan">Keselamatan</button>
-    <button class="filter-btn" data-kategori="Survival">Survival</button>
-    <button class="filter-btn" data-kategori="Edukasi">Edukasi</button>
+  <div id="productModal" class="modal hidden">
+    <div class="modal-content">
+      <button id="closeModal" class="close-btn">&times;</button>
+      <img id="modalImg" src="" alt="Produk">
+      <span id="modalCategory" class="badge"></span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <a id="modalLink" href="#" target="_blank" class="buy-btn">Cek di TikTok Shop</a>
+    </div>
   </div>
 
-  <div class="grid" id="productGrid"></div>
-
   <footer>
-    Klik tombol produk untuk langsung menuju halaman resmi di TikTok Shop.
+    <p>Klik produk untuk melihat detail atau langsung menuju halaman resmi di TikTok Shop.</p>
   </footer>
 
   <script src="script.js"></script>
