@@ -1,4 +1,4 @@
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQfIA9mzMY1HoesKcw7RbxDDCFX4FlSQx5WYFXddd5mWuuznllkbfcuRDnEXivKQT8NIUabchyexHnu/pubhtml?gid=0&single=true";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQfIA9mzMY1HoesKcw7RbxDDCFX4FlSQx5WYFXddd5mWuuznllkbfcuRDnEXivKQT8NIUabchyexHnu/pubhtml?gid=0&single=true&output=csv";
 
 let allProducts = [];
 let currentCategory = "Semua";
