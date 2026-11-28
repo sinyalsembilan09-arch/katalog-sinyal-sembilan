@@ -1,119 +1,120 @@
-// ==========================================
-// LINK CSV GOOGLE SHEET SUDAH TERPASANG
-// ==========================================
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQfIA9mzMY1HoesKcw7RbxDDCFX4FlSQx5WYFXddd5mWuuznllkbfcuRDnEXivKQT8NIUabchyexHnu/pub?gid=0&single=true&output=csv";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQfIA9mzMY1HoesKcw7RbxDDCFX4FISQx5WYFXddd5mWuuznllkbfcuRDnEXivKQT8NIUabchyexHnu/pub?gid=0&single=true&output=csv";
 
-let produkList = [];
-const grid = document.getElementById("productGrid");
-const searchInput = document.getElementById("searchInput");
-const filterButtons = document.querySelectorAll(".filter-btn");
-let kategoriAktif = "Semua";
+let allProducts = [];
+let currentCategory = "Semua";
 
-// Parser CSV aman (mendukung tanda koma di dalam teks deskripsi)
+async function loadProducts() {
+  try {
+    const res = await fetch(SHEET_CSV_URL);
+    const csvText = await res.text();
+    allProducts = parseCSV(csvText);
+    renderProducts();
+  } catch (err) {
+    document.getElementById("catalog").innerHTML =
+      '<p style="grid-column:1/-1;text-align:center;color:#94a3b8;">Gagal memuat produk.</p>';
+  }
+}
+
 function parseCSV(text) {
   const rows = [];
-  let row = [];
-  let cell = "";
-  let inQuotes = false;
-
+  let row = [], col = "", inQuotes = false;
   for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    const nextChar = text[i + 1];
+    const c = text[i], next = text[i + 1];
+    if (c === '"' && inQuotes && next === '"') { col += '"'; i++; }
+    else if (c === '"') { inQuotes = !inQuotes; }
+    else if (c === ',' && !inQuotes) { row.push(col.trim()); col = ""; }
+    else if ((c === '\n' || c === '\r') && !inQuotes) {
+      if (col !== "" || row.length > 0) { row.push(col.trim()); rows.push(row); }
+      row = []; col = "";
+      if (c === '\r' && next === '\n') i++;
+    } else { col += c; }
+  }
+  if (col !== "" || row.length > 0) { row.push(col.trim()); rows.push(row); }
+  if (rows.length < 2) return [];
 
-    if (char === '"' && inQuotes && nextChar === '"') {
-      cell += '"';
-      i++;
-    } else if (char === '"') {
-      inQuotes = !inQuotes;
-    } else if (char === "," && !inQuotes) {
-      row.push(cell.trim());
-      cell = "";
-    } else if ((char === "\r" || char === "\n") && !inQuotes) {
-      if (char === "\r" && nextChar === "\n") i++;
-      row.push(cell.trim());
-      if (row.some(col => col !== "")) rows.push(row);
-      row = [];
-      cell = "";
-    } else {
-      cell += char;
-    }
-  }
-  if (cell.length > 0 || row.length > 0) {
-    row.push(cell.trim());
-    if (row.some(col => col !== "")) rows.push(row);
-  }
-  return rows;
+  const headers = rows[0].map(h => h.toLowerCase());
+  return rows.slice(1).map(r => {
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = r[idx] || "");
+    return obj;
+  }).filter(item => item.nama);
 }
 
-async function muatProdukDariSheet() {
-  grid.innerHTML = `<div class="empty">Memuat katalog produk...</div>`;
+function renderProducts() {
+  const catalog = document.getElementById("catalog");
+  const keyword = document.getElementById("searchInput").value.toLowerCase();
 
-  try {
-    const response = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`);
-    const csvText = await response.text();
-    const rows = parseCSV(csvText);
-
-    // Baris 0 adalah header (Nama, Kategori, Deskripsi, Gambar, Link TikTok)
-    // Baris kosong otomatis dilewati
-    produkList = rows.slice(1)
-      .filter(cols => cols[0] && cols[4])
-      .map(cols => ({
-        nama: cols[0] || "",
-        kategori: cols[1] || "Umum",
-        deskripsi: cols[2] || "",
-        gambar: cols[3] || "https://via.placeholder.com/300x200/1e293b/38bdf8?text=Sinyal+Sembilan",
-        linkTiktok: cols[4] || "#"
-      }));
-
-    renderProduk();
-  } catch (error) {
-    grid.innerHTML = `<div class="empty">Gagal memuat data. Periksa koneksi atau link Google Sheet.</div>`;
-  }
-}
-
-function renderProduk() {
-  const kataKunci = searchInput.value.toLowerCase();
-  grid.innerHTML = "";
-
-  const hasil = produkList.filter(item => {
-    const cocokKategori = kategoriAktif === "Semua" || item.kategori === kategoriAktif;
-    const cocokTeks = item.nama.toLowerCase().includes(kataKunci) || 
-                      item.deskripsi.toLowerCase().includes(kataKunci);
-    return cocokKategori && cocokTeks;
+  const filtered = allProducts.filter(p => {
+    const matchCat = currentCategory === "Semua" ||
+      (p.kategori && p.kategori.toLowerCase() === currentCategory.toLowerCase());
+    const matchText = (p.nama || "").toLowerCase().includes(keyword) ||
+      (p.deskripsi || "").toLowerCase().includes(keyword);
+    return matchCat && matchText;
   });
 
-  if (hasil.length === 0) {
-    grid.innerHTML = `<div class="empty">Belum ada produk di katalog.</div>`;
+  if (filtered.length === 0) {
+    catalog.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 0;">Belum ada produk di katalog.</p>';
     return;
   }
 
-  hasil.forEach(item => {
+  catalog.innerHTML = "";
+  filtered.forEach(product => {
     const card = document.createElement("div");
     card.className = "card";
+
+    const imgHtml = product.gambar
+      ? `<img class="card-img" src="${product.gambar}" alt="${product.nama}">`
+      : `<div class="card-img">Sinyal Sembilan</div>`;
+
     card.innerHTML = `
-      <img src="${item.gambar}" alt="${item.nama}" loading="lazy">
+      ${imgHtml}
       <div class="card-body">
-        <div class="tag">${item.kategori}</div>
-        <div class="card-title">${item.nama}</div>
-        <div class="card-desc">${item.deskripsi}</div>
-        <a href="${item.linkTiktok}" target="_blank" rel="noopener noreferrer" class="buy-btn">
-          Cek di TikTok Shop
-        </a>
+        <span class="badge">${product.kategori || "Produk"}</span>
+        <div class="card-title">${product.nama}</div>
+        <div class="tap-hint">Klik untuk detail →</div>
       </div>
     `;
-    grid.appendChild(card);
+
+    card.addEventListener("click", () => openModal(product));
+    catalog.appendChild(card);
   });
 }
 
-searchInput.addEventListener("input", renderProduk);
+function openModal(product) {
+  const modal = document.getElementById("productModal");
+  const img = document.getElementById("modalImg");
+  if (product.gambar) {
+    img.src = product.gambar;
+    img.style.display = "block";
+  } else {
+    img.style.display = "none";
+  }
+  document.getElementById("modalCategory").textContent = product.kategori || "Produk";
+  document.getElementById("modalTitle").textContent = product.nama;
+  document.getElementById("modalDesc").textContent = product.deskripsi || "Tidak ada deskripsi tambahan.";
+  document.getElementById("modalLink").href = product["link tiktok"] || product.linktiktok || "#";
+  modal.classList.remove("hidden");
+}
 
-filterButtons.forEach(btn => {
+document.getElementById("closeModal").addEventListener("click", () => {
+  document.getElementById("productModal").classList.add("hidden");
+});
+
+document.getElementById("productModal").addEventListener("click", (e) => {
+  if (e.target.id === "productModal") {
+    document.getElementById("productModal").classList.add("hidden");
+  }
+});
+
+document.getElementById("searchInput").addEventListener("input", renderProducts);
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    filterButtons.forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    kategoriAktif = btn.dataset.kategori;
-    renderProduk();
+    currentCategory = btn.dataset.category;
+    renderProducts();
   });
 });
 
-muatProdukDariSheet();
+loadProducts();
